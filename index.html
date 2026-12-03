@@ -1499,7 +1499,7 @@ function pdShowLock(reason){
   var ov = $("lockOverlay"); if (!ov) return;
   ov.hidden = false;
   var msg = $("lockMsg");
-  if (reason === "expired") msg.textContent = "有效期到了，生成器已锁定，不能再生成新图纸。想继续用，在闲鱼店铺再买新码，输入新激活码解锁即可；刚才生成的图纸还留着，解锁后可以继续查看和导出。";
+  if (reason === "expired") msg.textContent = "有效期到了，生成器已锁定，不能再生成新图纸。想继续用，再买新码，输入新激活码解锁即可；刚才生成的图纸还留着，解锁后可以继续查看和导出。";
   else if (reason === "switch") msg.textContent = "换码使用：输入新的激活码即可，新码的有效期单独计算，不影响现在这个码剩下的有效期。";
   else msg.textContent = "";
   $("btnLockBack").hidden = !pdSessionValid();
