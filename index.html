@@ -1532,6 +1532,24 @@ function pdTryUnlock(raw, errEl){
   return true;
 }
 function pdInitLock(){
+  // 280: ?code= prefill — fill the code box from the URL param, never
+  // auto-unlock; the customer still taps "解锁进入". Shape check only
+  // (PD + tier + 9 alphabet chars); a wrong checksum still errors on
+  // unlock, same as typing by hand. No ?code= param: nothing happens.
+  try {
+    var qCode = new URLSearchParams(location.search).get("code");
+    if (qCode) {
+      var cs = String(qCode).toUpperCase().replace(/[-\s]/g, "");
+      var ct = null;
+      if (cs.slice(2, 4) === "1D" || cs.slice(2, 4) === "7D") ct = cs.slice(2, 4);
+      else if (cs.slice(2, 6) === "PERM") ct = "PERM";
+      if (cs.slice(0, 2) === "PD" && ct) {
+        var crest = cs.slice(2 + ct.length), cok = crest.length === 9, ci;
+        for (ci = 0; ci < crest.length; ci++) { if (PD_ALPHA.indexOf(crest.charAt(ci)) < 0) { cok = false; break; } }
+        if (cok) $("codeInput").value = "PD" + ct + "-" + crest.slice(0, 6) + "-" + crest.slice(6, 9);
+      }
+    }
+  } catch (e) {}
   $("btnUnlock").addEventListener("click", function(){ pdTryUnlock($("codeInput").value, $("lockErr")); });
   $("codeInput").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); pdTryUnlock(this.value, $("lockErr")); } });
   $("btnLockBack").addEventListener("click", pdHideLock);
